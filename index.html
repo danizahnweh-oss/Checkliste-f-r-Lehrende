@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkliste für Lehrkräfte: KI-gestützte Referate</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --success: #27ae60;
+            --error: #e74c3c;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 3px solid var(--primary);
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+        }
+
+        h1 { margin: 0; color: var(--primary); font-size: 1.8em; }
+        h2 { color: var(--accent); font-size: 1.4em; margin-top: 40px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        h3 { font-size: 1.1em; color: var(--secondary); margin-top: 25px; font-style: italic; }
+
+        .item-card {
+            border: 1px solid #edf2f7;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            background: #fff;
+            transition: border-color 0.2s;
+        }
+
+        .item-title { font-weight: 600; font-size: 1.1em; display: block; margin-bottom: 15px; }
+
+        /* Smiley Rating */
+        .rating-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fcfcfc;
+            padding: 10px 15px;
+            border-radius: 30px;
+            border: 1px solid #f0f0f0;
+            margin-bottom: 15px;
+        }
+
+        .smileys { display: flex; gap: 12px; }
+        .smileys input { display: none; }
+        .smileys label { font-size: 1.5em; cursor: pointer; opacity: 0.3; filter: grayscale(1); transition: 0.2s; }
+        .smileys input:checked + label { opacity: 1; filter: grayscale(0); transform: scale(1.2); }
+
+        /* Examples Section */
+        .examples-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .example-btn {
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #eee;
+            background: #fff;
+            cursor: pointer;
+            font-size: 0.9em;
+            text-align: left;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .example-btn.correct.active { border-color: var(--success); background-color: #e8f5e9; color: #1b5e20; }
+        .example-btn.wrong.active { border-color: var(--error); background-color: #ffebee; color: #b71c1c; }
+        
+        .example-btn.active::after {
+            position: absolute;
+            top: -10px;
+            right: 10px;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        .example-btn.correct.active::after { content: '✓'; color: var(--success); }
+        .example-btn.wrong.active::after { content: '✗'; color: var(--error); }
+
+        textarea {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 15px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 50px;
+            box-sizing: border-box;
+        }
+
+        .footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            text-align: center;
+        }
+
+        .print-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: opacity 0.3s;
+        }
+
+        .print-btn:hover { opacity: 0.9; }
+
+        @media print {
+            body { padding: 0; background: white; }
+            .container { box-shadow: none; width: 100%; padding: 0; }
+            .print-btn { display: none; }
+            .item-card { break-inside: avoid; border: 1px solid #eee; }
+            .example-btn:not(.active) { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+    <header>
+        <h1>Checkliste für Lehrkräfte</h1>
+        <p>KI-gestützte Referate im Unterricht professionell begleiten</p>
+    </header>
+
+    <div id="checklist-content">
+        <!-- Inhalte werden per JavaScript generiert für bessere Wartbarkeit -->
+    </div>
+
+    <div class="footer">
+        <button class="print-btn" onclick="window.print()">Als PDF speichern (A4)</button>
+    </div>
+</div>
+
+<script>
+    const checklistData = [
+        {
+            section: "1. Rechtlicher & organisatorischer Rahmen",
+            items: [
+                {
+                    id: "r1",
+                    title: "Datenschutz geklärt",
+                    desc: "Nutzen die Schüler DSGVO-konforme Tools oder private Accounts?",
+                    good: "Schüler nutzen Schulkonten bei SchulKI/Fobizz.",
+                    bad: "Schüler melden sich mit privaten E-Mail-Adressen bei ChatGPT an."
+                },
+                {
+                    id: "r2",
+                    title: "Chancengleichheit",
+                    desc: "Haben alle Zugriff auf vergleichbare Modelle (Paywall-Kluft)?",
+                    good: "Die Schule stellt allen Schülern Zugriff auf GPT-4 über eine Schulplattform bereit.",
+                    bad: "Einige Schüler nutzen die kostenlose Version, andere die bezahlte Pro-Version privat."
+                },
+                {
+                    id: "r3",
+                    title: "Eigenständigkeitserklärung",
+                    desc: "Versicherung der Eigenständigkeit um 'KI-Nutzung' ergänzt?",
+                    good: "Schüler unterschreiben ein Formular, das die KI-Nutzung und Kennzeichnung regelt.",
+                    bad: "Es wird die alte Erklärung genutzt, die KI gar nicht erwähnt."
+                }
+            ]
+        },
+        {
+            section: "2. Aufgabenstellung & Erwartungshorizont",
+            items: [
+                {
+                    id: "a1",
+                    title: "Leistungsdefinition",
+                    desc: "Bewertung des Umgangs mit der KI statt des reinen Ergebnisses?",
+                    good: "Das Reflexionsgespräch über die Prompts zählt 30% der Note.",
+                    bad: "Nur das fertige Handout wird bewertet, egal wie es entstanden ist."
+                },
+                {
+                    id: "a2",
+                    title: "Meilensteine festgelegt",
+                    desc: "Verpflichtende Zwischenschritte (z.B. Gliederung vor KI)?",
+                    good: "Die Gliederung wird handschriftlich im Unterricht entworfen, bevor die KI genutzt wird.",
+                    bad: "Die Schüler geben am Ende nur das fertige Produkt ab."
+                },
+                {
+                    id: "a3",
+                    title: "Quellenpflicht",
+                    desc: "KI-Information durch externe Fachquelle belegt?",
+                    good: "Jeder KI-Fakt muss mit einer Seitenzahl aus dem Lehrbuch belegt werden.",
+                    bad: "Die KI-Antwort wird als alleinige Quelle im Verzeichnis akzeptiert."
+                }
+            ]
+        },
+        {
+            section: "3. Prozessbegleitung: Phase A (Vorbereitung)",
+            items: [
+                {
+                    id: "pA1",
+                    title: "Konzept-Check",
+                    desc: "Eigene Gliederungsskizze erstellt, BEVOR die KI gefragt wird?",
+                    good: "Schüler vergleichen ihren Entwurf aktiv mit dem KI-Vorschlag.",
+                    bad: "Der erste Schritt ist der Prompt: 'Erstelle mir eine Gliederung'."
+                },
+                {
+                    id: "pA2",
+                    title: "Leitfragen-Audit",
+                    desc: "Forschungsfragen spezifisch genug für präzises Füttern?",
+                    good: "Frage: 'Welche Rolle spielten die Frauen beim Streik 1923?'",
+                    bad: "Frage: 'Erzähl mir was über die Weimarer Republik.'"
+                },
+                {
+                    id: "pA3",
+                    title: "Hypothesenbildung",
+                    desc: "Eigene Erwartung formuliert, um Ergebnisse spiegeln zu können?",
+                    good: "Schüler notiert vorher: 'Ich erwarte, dass die KI XY nicht erwähnt'.",
+                    bad: "Schüler lässt sich komplett von der KI-Logik leiten."
+                }
+            ]
+        },
+        {
+            section: "3. Prozessbegleitung: Phase B (Interaktion)",
+            items: [
+                {
+                    id: "pB1",
+                    title: "Rollen-Definition",
+                    desc: "Klare Expertenrolle zugewiesen (z.B. Historiker)?",
+                    good: "Prompt: 'Handle als Professor für Geschichte und kritisiere meine These.'",
+                    bad: "Prompt: 'Schreib mal einen Text dazu.' "
+                },
+                {
+                    id: "pB2",
+                    title: "Iteratives Arbeiten",
+                    desc: "Chain-of-Thought-Prompting (schrittweise Vertiefung)?",
+                    good: "Erst Gliederung klären, dann Punkt für Punkt Details erfragen.",
+                    bad: "Ein einziger Riesen-Prompt für das gesamte Referat."
+                },
+                {
+                    id: "pB3",
+                    title: "Perspektivwechsel",
+                    desc: "Gegenargumente oder alternative Deutungen generiert?",
+                    good: "Prompt: 'Nenne drei Gegenargumente zu dieser Sichtweise.'",
+                    bad: "Die erstbeste Antwort der KI wird als Wahrheit übernommen."
+                },
+                {
+                    id: "pB4",
+                    title: "Format-Anpassung",
+                    desc: "Gezielte Aufbereitung für spezifisches Format (z.B. Handout)?",
+                    good: "Prompt: 'Fasse dies in 5 prägnanten Stichpunkten für Schüler zusammen.'",
+                    bad: "Der Fließtext der KI wird einfach 1:1 in PowerPoint kopiert."
+                }
+            ]
+        },
+        {
+            section: "3. Prozessbegleitung: Phase C (Verifikation)",
+            items: [
+                {
+                    id: "pC1",
+                    title: "Quellen-Validierung",
+                    desc: "Fakten in Analog-Quelle oder Datenbank gegengeprüft?",
+                    good: "Schüler markiert im KI-Text, was er im Lexikon bestätigt hat.",
+                    bad: "Blindes Vertrauen in die Korrektheit der KI-Ausgabe."
+                },
+                {
+                    id: "pC2",
+                    title: "Halluzinations-Check",
+                    desc: "Erfundene Quellen oder Logikfehler aktiv gesucht?",
+                    good: "Schüler findet eine erfundene Jahreszahl und korrigiert sie rot.",
+                    bad: "Übernahme von Quellenangaben, ohne den Link/das Buch zu prüfen."
+                },
+                {
+                    id: "pC3",
+                    title: "KI-Text-Überarbeitung",
+                    desc: "Gekürzt und in eigene Sprache übersetzt?",
+                    good: "Vom KI-Text bleibt nur der Kern übrig, umformuliert durch den Schüler.",
+                    bad: "Der 'gestelzte' KI-Duktus bleibt im ganzen Referat hörbar."
+                }
+            ]
+        },
+        {
+            section: "3. Prozessbegleitung: Phase D (Synthese)",
+            items: [
+                {
+                    id: "pD1",
+                    title: "Bezug zum Unterricht",
+                    desc: "Verknüpfung mit lokalen/spezifischen Inhalten aus dem Kurs?",
+                    good: "Schüler ergänzt: 'Wie Herr Müller neulich im Unterricht sagte...'",
+                    bad: "Das Referat wirkt isoliert vom bisherigen Unterrichtsstoff."
+                },
+                {
+                    id: "pD2",
+                    title: "Eigene Beispiele",
+                    desc: "Abstrakte KI-Erklärungen durch anschauliche Beispiele ergänzt?",
+                    good: "Die KI erklärt Inflation, der Schüler bringt ein Bild von einem 'Geld-Brot'.",
+                    bad: "Es werden nur die theoretischen Definitionen der KI vorgelesen."
+                },
+                {
+                    id: "pD3",
+                    title: "Reflexion des Hilfsmittels",
+                    desc: "Nützlichkeit vs. Irreführung im Protokoll benannt?",
+                    good: "Schüler schreibt: 'Die KI war bei der Struktur super, bei den Quellen mies.'",
+                    bad: "Keine Reflexion über den Arbeitsprozess vorhanden."
+                }
+            ]
+        },
+        {
+            section: "4. Durchführung & Präsentationsphase",
+            items: [
+                {
+                    id: "d1",
+                    title: "Fokus auf das Prüfungsgespräch",
+                    desc: "Genügend Zeit für Nachfragen zur Fachkompetenz?",
+                    good: "10 Min. Vortrag, 10 Min. kritisches Fachgespräch ohne Folien.",
+                    bad: "Der Vortrag geht bis zum Klingeln, keine Zeit für Fragen."
+                },
+                {
+                    id: "d2",
+                    title: "Folienkritik",
+                    desc: "KI-Bilder/Texte bieten Mehrwert oder nur Dekoration?",
+                    good: "KI-Bild wird als Symbolbild kritisch analysiert.",
+                    bad: "Folien sind vollgestopft mit KI-Grafiken, die vom Thema ablenken."
+                },
+                {
+                    id: "d3",
+                    title: "Transferprüfung",
+                    desc: "Fragen jenseits des (KI-)Skripts vorbereitet?",
+                    good: "Frage nach aktuellem Bezug, den die KI nicht wissen konnte.",
+                    bad: "Es werden nur die Definitionen von der Folie abgefragt."
+                }
+            ]
+        },
+        {
+            section: "5. Bewertung & Feedback",
+            items: [
+                {
+                    id: "b1",
+                    title: "Kriterienanpassung",
+                    desc: "Spiegelt Raster die Gewichtung 'Reflexion > Wiedergabe' wider?",
+                    good: "Bewertungsbogen enthält Punkt 'Qualität der KI-Quellenprüfung'.",
+                    bad: "Es wird nach dem alten 08/15-Schema für Referate bewertet."
+                },
+                {
+                    id: "b2",
+                    title: "Feedback zum Prozess",
+                    desc: "Rückmeldung zur Steuerung der KI als Werkzeug?",
+                    good: "Lehrer lobt die geschickten Refinement-Prompts des Schülers.",
+                    bad: "Feedback bezieht sich nur auf die Körpersprache beim Vortrag."
+                },
+                {
+                    id: "b3",
+                    title: "Plagiatsprüfung",
+                    desc: "Gespräch gesucht bei Verdacht auf unmarkierte Texte?",
+                    good: "Nachfrage zu einem komplexen Begriff klärt die Eigenleistung.",
+                    bad: "Punktabzug 'auf Verdacht', ohne den Schüler anzuhören."
+                },
+                {
+                    id: "b4",
+                    title: "Prompt-Protokoll (optional)",
+                    desc: "Dokumentation des besten/schlechtesten Prompts?",
+                    good: "Schüler gibt eine Seite mit Prompt-Verlauf und Begründung ab.",
+                    bad: "Keine Dokumentation des digitalen Arbeitsprozesses."
+                }
+            ]
+        }
+    ];
+
+    const STORAGE_KEY = 'teacher_ki_checklist_v1';
+
+    function renderChecklist() {
+        const container = document.getElementById('checklist-content');
+        let html = '';
+
+        checklistData.forEach(sec => {
+            html += `<h2>${sec.section}</h2>`;
+            sec.items.forEach(item => {
+                html += `
+                    <div class="item-card" id="card_${item.id}">
+                        <span class="item-title">${item.title}</span>
+                        <p style="margin-top:0; font-size:0.9em; color:#666;">${item.desc}</p>
+                        
+                        <div class="rating-box">
+                            <span>Umsetzungsstand:</span>
+                            <div class="smileys">
+                                ${[1,2,3,4,5].map(v => `
+                                    <input type="radio" name="rate_${item.id}" id="rate_${item.id}_${v}" value="${v}" onchange="save()">
+                                    <label for="rate_${item.id}_${v}">${['😞', '🙁', '😐', '🙂', '🤩'][v-1]}</label>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="examples-grid">
+                            <button class="example-btn correct" onclick="selectEx('${item.id}', 'good')">
+                                <b>Positiv-Beispiel:</b><br>${item.good}
+                            </button>
+                            <button class="example-btn wrong" onclick="selectEx('${item.id}', 'bad')">
+                                <b>Negativ-Beispiel:</b><br>${item.bad}
+                            </button>
+                        </div>
+
+                        <textarea id="note_${item.id}" placeholder="Eigene Notizen oder Beobachtungen..." oninput="save()"></textarea>
+                    </div>
+                `;
+            });
+        });
+
+        container.innerHTML = html;
+        load();
+    }
+
+    function selectEx(id, type) {
+        const card = document.getElementById(`card_${id}`);
+        const buttons = card.querySelectorAll('.example-btn');
+        
+        buttons.forEach(btn => btn.classList.remove('active'));
+        
+        if (type === 'good') {
+            card.querySelector('.example-btn.correct').classList.add('active');
+        } else {
+            card.querySelector('.example-btn.wrong').classList.add('active');
+        }
+        save();
+    }
+
+    function save() {
+        const data = { ratings: {}, notes: {}, examples: {} };
+        
+        checklistData.forEach(sec => {
+            sec.items.forEach(item => {
+                // Ratings
+                const checked = document.querySelector(`input[name="rate_${item.id}"]:checked`);
+                if (checked) data.ratings[item.id] = checked.value;
+                
+                // Notes
+                data.notes[item.id] = document.getElementById(`note_${item.id}`).value;
+                
+                // Examples
+                const activeBtn = document.querySelector(`#card_${item.id} .example-btn.active`);
+                if (activeBtn) {
+                    data.examples[item.id] = activeBtn.classList.contains('correct') ? 'good' : 'bad';
+                }
+            });
+        });
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function load() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return;
+        const data = JSON.parse(saved);
+
+        Object.keys(data.ratings).forEach(id => {
+            const radio = document.getElementById(`rate_${id}_${data.ratings[id]}`);
+            if (radio) radio.checked = true;
+        });
+
+        Object.keys(data.notes).forEach(id => {
+            const ta = document.getElementById(`note_${id}`);
+            if (ta) ta.value = data.notes[id];
+        });
+
+        Object.keys(data.examples).forEach(id => {
+            const type = data.examples[id];
+            const card = document.getElementById(`card_${id}`);
+            if (card) {
+                card.querySelector(type === 'good' ? '.correct' : '.wrong').classList.add('active');
+            }
+        });
+    }
+
+    // Initialisierung
+    window.onload = renderChecklist;
+</script>
+
+</body>
+</html>
